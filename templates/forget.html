@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forget Password</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #d1d5db;
+            --error-color: #dc2626;
+            --radius: 8px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .reset-card {
+            background: var(--surface);
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 400px;
+            padding: 32px;
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .card-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        /* Hidden OTP state styling */
+        .hidden-group {
+            display: none;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        /* Revealed OTP state styling */
+        .hidden-group.show {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 15px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        .error-text {
+            font-size: 12px;
+            color: var(--error-color);
+            min-height: 16px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="reset-card">
+        <div class="card-header">
+            <h2>Reset Password</h2>
+            <p id="headerInstruction">Enter your email to request a reset security code.</p>
+        </div>
+
+        <!-- Form target pointing to your POST processing route -->
+        <form method="POST" action="/forget" onsubmit="handleResetWorkflow(event)">
+            
+            <!-- email Container Field -->
+            <div class="input-group">
+                <label for="email">email</label>
+                <input type="text" id="email" name="email" placeholder="Enter your email">
+                <span id="emailError" class="error-text"></span>
+            </div>
+
+            <!-- DYNAMIC OTP CONTAINER: Kept invisible initially -->
+            <div class="input-group hidden-group" id="otpGroup">
+                <label for="otp">Enter OTP</label>
+                <!-- Limit length to standard 6 digits max -->
+                <input type="text" id="otp" name="otp" placeholder="6-digit verification code" maxlength="6">
+                <span id="otpError" class="error-text"></span>
+            </div>
+
+            <!-- Dynamic button that changes function context -->
+            <button type="submit" id="actionBtn" class="submit-btn">Send OTP</button>
+            
+            <a href="/" class="back-link">Back to login</a>
+        </form>
+    </div>
+
+    <!-- UI State Control Engine Script -->
+    <script>
+        // Track whether the OTP field is currently visible to the user
+        let isOtpSent = false;
+
+        function handleResetWorkflow(event) {
+            const emailInput = document.getElementById('email');
+            const otpInput = document.getElementById('otp');
+            
+            const emailError = document.getElementById('emailError');
+            const otpError = document.getElementById('otpError');
+            
+            const otpGroup = document.getElementById('otpGroup');
+            const actionBtn = document.getElementById('actionBtn');
+            const headerInstruction = document.getElementById('headerInstruction');
+
+            // Always clear errors at the beginning of validation loops
+            emailError.textContent = "";
+            otpError.textContent = "";
+
+            // --- STATE 1: User clicks button while OTP is NOT visible ---
+            if (!isOtpSent) {
+                // Prevent form submission so we can reveal the OTP field instead
+                event.preventDefault();
+
+                if (emailInput.value.trim() === "") {
+                    emailError.textContent = "email is required to send code.";
+                    return;
+                }
+
+                // 1. Unhide the OTP form input structure
+                otpGroup.classList.add('show');
+                
+                // 2. Lock the email input so user can't alter it mid-verification
+                emailInput.setAttribute('readonly', 'true');
+                emailInput.style.backgroundColor = '#f3f4f6';
+                
+                // 3. Update the UI text copy to mirror the new system state
+                headerInstruction.textContent = "We sent an verification code. Please check your registry.";
+                actionBtn.textContent = "Verify & Reset";
+                
+                // 4. Update state flag
+                isOtpSent = true;
+                
+                // (Optional) Automatically focus the OTP input box for smooth UX
+                otpInput.focus();
+            } 
+            // --- STATE 2: User clicks button while OTP IS visible ---
+            else {
+                let isFormValid = true;
+                const otpValue = otpInput.value.trim();
+
+                // Validate OTP layout mapping
+                if (otpValue === "") {
+                    otpError.textContent = "Please enter the verification OTP.";
+                    isFormValid = false;
+                } else if (!/^\d{6}$/.test(otpValue)) {
+                    otpError.textContent = "OTP must be exactly a 6-digit number.";
+                    isFormValid = false;
+                }
+
+                // If check fails, stop the final form submission
+                if (!isFormValid) {
+                    event.preventDefault();
+                }
+                // If isFormValid is true, the form will submit natively via POST to /forget
+            }
+        }
+    </script>
+</body>
+</html>

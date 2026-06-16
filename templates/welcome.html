@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+            --radius: 8px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top navigation header */
+        .navbar {
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: flex-end; /* Pushes everything to the right side */
+            background-color: transparent;
+        }
+
+        /* Button group configuration */
+        .auth-buttons {
+            display: flex;
+            gap: 12px; /* Gap between the two buttons */
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        /* Outline layout for Login */
+        .btn-login {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-login:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        /* Solid color fill layout for Register */
+        .btn-register {
+            background-color: var(--primary-color);
+            color: white;
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-register:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Main Welcome Hero Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .welcome-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            width: 100%;
+            max-width: 600px;
+            padding: 48px;
+            text-align: center;
+        }
+
+        .welcome-card h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-card p {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header containing top-right auth actions -->
+    <header class="navbar">
+        <div class="auth-buttons">
+            <!-- Points to your custom routes -->
+            <button class="btn btn-login" onclick="window.location.href='/login'">Log In</button>
+            <button class="btn btn-register" onclick="window.location.href='/register'">Register</button>
+        </div>
+    </header>
+
+    <!-- Centered hero welcome text -->
+    <main class="main-content">
+        <div class="welcome-card">
+            <h1>Welcome to Our Platform</h1>
+            <p>Experience an all-in-one ecosystem designed to manage your deployment workflows safely. Create a new account or log in to access your secure developer workspace dashboard.</p>
+        </div>
+    </main>
+    
+</body>
+</html>
